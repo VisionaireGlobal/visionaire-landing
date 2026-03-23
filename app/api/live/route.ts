@@ -1,21 +1,26 @@
 import { NextResponse } from "next/server";
 
+let lastCall = 0;
+
 export async function GET() {
+  const now = Date.now();
+
+  // 🔒 simple rate limit (1 request per 5 sec)
+  if (now - lastCall < 5000) {
+    return NextResponse.json({ youtube: 0, twitter: 0 });
+  }
+
+  lastCall = now;
+
   try {
-    // 🔥 TEMP MOCK DATA (replace later with real APIs)
-    const data = {
-      youtube: 1240,   // replace with YouTube API later
-      twitter: 860,    // replace with X API later
-    };
-
-    return NextResponse.json(data);
-
-  } catch (error) {
-    console.error("LIVE SIGNAL ERROR:", error);
-
-    return NextResponse.json(
-      { youtube: 0, twitter: 0 },
-      { status: 500 }
-    );
+    return NextResponse.json({
+      youtube: 1200,
+      twitter: 800,
+    });
+  } catch {
+    return NextResponse.json({
+      youtube: 0,
+      twitter: 0,
+    });
   }
 }

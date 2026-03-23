@@ -6,37 +6,58 @@ import { Resend } from "resend";
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req: Request) {
-  const { email } = await req.json();
+  try {
+    const { email } = await req.json();
 
-  const lower = email.toLowerCase();
+    if (!email || !email.includes("@")) {
+      return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+    }
 
-  const role =
-    lower.includes("vc") || lower.includes("invest")
-      ? "Investor"
-      : lower.includes("dev")
-      ? "Developer"
-      : "User";
+    const lower = email.toLowerCase();
 
-  let score = 0;
-  if (lower.includes(".ai")) score += 5;
-  if (lower.includes("vc")) score += 10;
-  if (lower.includes("dev")) score += 7;
+    // 🧠 ROLE
+    const role =
+      lower.includes("invest") || lower.includes("vc")
+        ? "Investor"
+        : lower.includes("dev")
+        ? "Developer"
+        : "User";
 
-  await addDoc(collection(db, "waitlist"), {
-    email,
-    role,
-    score,
-    stage: "day0",
-    createdAt: new Date(),
-    lastEmailSent: new Date(),
-  });
+    // 🔥 SCORING ENGINE
+    let score = 0;
+    if (lower.includes(".ai")) score += 5;
+    if (lower.includes("vc")) score += 10;
+    if (lower.includes("dev")) score += 7;
+    if (lower.includes("fund")) score += 8;
 
-  await resend.emails.send({
-    from: "Visionaire <hello@visionaireglobal.in>",
-    to: email,
-    subject: "Welcome to Visionaire Global 🚀",
-    html: `<h2>Welcome</h2><p>Role: ${role}</p>`,
-  });
+    // 💾 SAVE
+    await addDoc(collection(db, "waitlist"), {
+      email,
+      role,
+      score,
+      stage: "day0",
+      createdAt: new Date(),
+      lastEmailSent: new Date(),
+    });
 
-  return NextResponse.json({ success: true });
+    // 📬 EMAIL
+    await resend.emails.send({
+      from: "Visionaire <hello@visionaireglobal.in>",
+      to: email,
+      subject: "Welcome to Visionaire Global 🚀",
+      html: `
+        <h2>Welcome to Visionaire Global</h2>
+        <p><b>Role:</b> ${role}</p>
+        <p><b>Priority Score:</b> ${score}</p>
+        <br/>
+        <p>You are now inside the system.</p>
+      `,
+    });
+
+    return NextResponse.json({ success: true });
+
+  } catch (error) {
+    console.error("WAITLIST ERROR:", error);
+    return NextResponse.json({ success: false }, { status: 500 });
+  }
 }

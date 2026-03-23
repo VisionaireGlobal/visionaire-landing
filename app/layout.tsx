@@ -2,6 +2,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Background from "@/components/Background";
 import Tracker from "@/components/Tracker";
+import SystemStatus from "@/components/SystemStatus";
 
 export default function RootLayout({
   children,
@@ -14,6 +15,7 @@ export default function RootLayout({
         <Background />
         <Navbar />
         <Tracker />
+        <SystemStatus />
         {children}
       </body>
     </html>

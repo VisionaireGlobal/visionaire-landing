@@ -3,9 +3,18 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs } from "firebase/firestore";
 
 export async function GET() {
-  const snap = await getDocs(collection(db, "waitlist"));
+  try {
+    const snapshot = await getDocs(collection(db, "waitlist"));
 
-  return NextResponse.json(
-    snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-  );
+    const users = snapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    }));
+
+    return NextResponse.json(users);
+
+  } catch (error) {
+    console.error("ADMIN API ERROR:", error);
+    return NextResponse.json([]);
+  }
 }
