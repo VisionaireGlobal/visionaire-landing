@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/hot-campaign",
+      "schedule": "0 9 * * *"
+    }
+  ]
+}
